@@ -1,19 +1,25 @@
 {
-  "name": "temp-next",
-  "version": "0.1.0",
+  "name": "mbta-mcp",
+  "version": "1.0.0",
+  "description": "MCP server for MBTA Worcester Line train schedules",
   "private": true,
   "scripts": {
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "test:mcp": "node scripts/test-mcp.mjs"
   },
   "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.25.2",
+    "mcp-handler": "^1.0.7",
     "next": "16.1.3",
     "react": "19.2.3",
-    "react-dom": "19.2.3"
+    "react-dom": "19.2.3",
+    "zod": "^3.25.76"
   },
   "devDependencies": {
+    "@anthropic-ai/sdk": "^0.71.2",
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",

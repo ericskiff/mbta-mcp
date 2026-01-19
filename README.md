@@ -1,36 +1,138 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# MBTA Worcester Line MCP Server
 
-## Getting Started
+An MCP (Model Context Protocol) server that provides real-time train schedule information for the MBTA Worcester Line. Built with Next.js and deployable on Vercel.
 
-First, run the development server:
+## Features
+
+- Real-time train departures from any Worcester Line station
+- Merges scheduled times with live predictions
+- Supports all 18 Worcester Line stops
+- Works with Gemini CLI and other MCP clients
+
+## Quick Start
+
+### 1. Get an MBTA API Key
+
+Get a free API key at: https://api-v3.mbta.com
+
+### 2. Install Dependencies
+
+```bash
+npm install
+```
+
+### 3. Configure Environment
+
+Copy `.env.example` to `.env.local` and add your MBTA API key:
+
+```bash
+MBTA_API_KEY=your-mbta-api-key-here
+MCP_API_KEY=your-secret-token  # Optional: for authentication
+```
+
+### 4. Run Locally
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+### 5. Test the MCP Server
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```bash
+npm run test:mcp
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Deployment
 
-## Learn More
+### Deploy to Vercel
 
-To learn more about Next.js, take a look at the following resources:
+1. Push to GitHub
+2. Import to Vercel
+3. Add environment variables:
+   - `MBTA_API_KEY`: Your MBTA API key
+   - `MCP_API_KEY`: Secret token for authentication (optional)
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Client Configuration
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+### Gemini CLI
 
-## Deploy on Vercel
+Add to `~/.gemini/settings.json`:
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+```json
+{
+  "mcpServers": {
+    "mbta": {
+      "httpUrl": "https://your-app.vercel.app/api",
+      "headers": {
+        "Authorization": "Bearer YOUR_MCP_API_KEY"
+      },
+      "timeout": 30000
+    }
+  }
+}
+```
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Or via CLI:
+```bash
+gemini mcp add --transport http mbta https://your-app.vercel.app/api
+```
+
+### Claude Desktop (via mcp-remote)
+
+```json
+{
+  "mcpServers": {
+    "mbta": {
+      "command": "npx",
+      "args": ["-y", "mcp-remote", "https://your-app.vercel.app/api/mcp"]
+    }
+  }
+}
+```
+
+## Available Tools
+
+### get_worcester_departures
+
+Get upcoming train departures from any Worcester Line station.
+
+**Parameters:**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `stop` | string | Yes | Stop name or ID (e.g., "South Station", "framingham") |
+| `direction` | string | No | "outbound" (toward Worcester) or "inbound" (toward Boston). Default: "outbound" |
+| `date` | string | No | Date in YYYY-MM-DD format. Default: today |
+| `limit` | number | No | Number of departures (1-20). Default: 5 |
+
+**Example queries:**
+- "What trains leave South Station for Worcester?"
+- "Get next trains from Framingham to Boston"
+- "What trains leave Westborough tomorrow morning?"
+
+## Worcester Line Stops
+
+South Station, Back Bay, Lansdowne, Boston Landing, Newtonville, West Newton, Auburndale, Wellesley Farms, Wellesley Hills, Wellesley Square, Natick Center, West Natick, Framingham, Ashland, Southborough, Westborough, Grafton, Worcester
+
+## Project Structure
+
+```
+src/
+├── app/
+│   ├── api/[transport]/route.ts  # MCP handler
+│   └── page.tsx                   # Status page
+├── lib/
+│   ├── mbta/
+│   │   ├── client.ts             # MBTA API client
+│   │   ├── types.ts              # TypeScript types
+│   │   └── stops.ts              # Stop ID mappings
+│   └── mcp/
+│       ├── auth.ts               # Authentication
+│       └── tools/                # MCP tools
+│           ├── get-departures.ts
+│           └── index.ts
+```
+
+## License
+
+MIT

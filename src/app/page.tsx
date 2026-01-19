@@ -1,66 +1,72 @@
-import Image from "next/image";
-import styles from "./page.module.css";
-
 export default function Home() {
   return (
-    <div className={styles.page}>
-      <main className={styles.main}>
-        <Image
-          className={styles.logo}
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className={styles.intro}>
-          <h1>To get started, edit the page.tsx file.</h1>
-          <p>
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className={styles.ctas}>
-          <a
-            className={styles.primary}
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className={styles.logo}
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className={styles.secondary}
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
-    </div>
+    <main
+      style={{
+        maxWidth: "800px",
+        margin: "0 auto",
+        padding: "2rem",
+        fontFamily: "system-ui, sans-serif",
+      }}
+    >
+      <h1>MBTA Worcester Line MCP Server</h1>
+      <p>
+        This is an MCP (Model Context Protocol) server that provides real-time
+        train schedule information for the MBTA Worcester Line.
+      </p>
+
+      <h2>MCP Endpoint</h2>
+      <p>
+        <code
+          style={{
+            background: "#f0f0f0",
+            padding: "0.25rem 0.5rem",
+            borderRadius: "4px",
+          }}
+        >
+          POST /api/mcp
+        </code>
+      </p>
+
+      <h2>Available Tools</h2>
+      <ul>
+        <li>
+          <strong>get_worcester_departures</strong> - Get upcoming train
+          departures from any Worcester Line station
+        </li>
+      </ul>
+
+      <h2>Gemini CLI Configuration</h2>
+      <p>
+        Add to your <code>~/.gemini/settings.json</code>:
+      </p>
+      <pre
+        style={{
+          background: "#f0f0f0",
+          padding: "1rem",
+          borderRadius: "4px",
+          overflow: "auto",
+        }}
+      >
+        {`{
+  "mcpServers": {
+    "mbta": {
+      "httpUrl": "${process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : "http://localhost:3000"}/api",
+      "headers": {
+        "Authorization": "Bearer YOUR_MCP_API_KEY"
+      },
+      "timeout": 30000
+    }
+  }
+}`}
+      </pre>
+
+      <h2>Worcester Line Stops</h2>
+      <p style={{ color: "#666", fontSize: "0.9rem" }}>
+        South Station, Back Bay, Lansdowne, Boston Landing, Newtonville, West
+        Newton, Auburndale, Wellesley Farms, Wellesley Hills, Wellesley Square,
+        Natick Center, West Natick, Framingham, Ashland, Southborough,
+        Westborough, Grafton, Worcester
+      </p>
+    </main>
   );
 }
